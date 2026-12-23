@@ -1,0 +1,11 @@
+{
+  "name": "fungal-its-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "North American fungal ITS sequencing evidence and curation",
+  "scripts": {
+    "check": "node --check web/app.js",
+    "serve": "python3 -m http.server 8000 --directory web"
+  }
+}

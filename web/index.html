@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e35">
+  <meta name="description" content="Explore, screen and reconcile public fungal ITS sequencing studies from Canada, the United States and Mexico. An auditable research evidence inventory.">
+  <title>Fungal ITS Atlas · North America</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to inventory</a>
+  <aside class="sidebar" aria-label="Application navigation">
+    <a class="brand" href="#overview" aria-label="Fungal ITS Atlas overview">
+      <svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 21C6 12.7 12.3 7 20 7s14 5.7 14 14H6Z" stroke="currentColor" stroke-width="1.6"/><path d="M16 21v10c0 3 8 3 8 0V21M10 21c3 5 17 5 20 0M20 7v13M13 11l3 9M27 11l-3 9" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="32" r="1.2" fill="currentColor"/><circle cx="29" cy="34" r="1.2" fill="currentColor"/></svg>
+      <span>Fungal ITS<span class="brand-sub">ATLAS</span></span>
+    </a>
+    <p class="nav-section-label">RESEARCH WORKSPACE</p>
+    <nav class="nav-list">
+      <a href="#overview" class="nav-link active" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a href="#studies" class="nav-link" data-view="studies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-3M8 3h8v4H8zM7 12h10M7 16h7"/></svg>Study inventory<span id="nav-study-count" class="nav-count">—</span></a>
+      <a href="#screening" class="nav-link" data-view="screening"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 2 2 4-4M13 7h7M4 17l2 2 4-4M13 17h7"/></svg>Screening queue<span id="nav-review-count" class="nav-count">—</span></a>
+      <a href="#publications" class="nav-link" data-view="publications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM13 7a3 3 0 0 1 3-3h5v14h-4a4 4 0 0 0-4 3"/></svg>Publications</a>
+      <a href="#methods" class="nav-link" data-view="methods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-6 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 15h10"/></svg>Methods & provenance</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="scope-card"><span class="small-dot"></span><strong>North America</strong><p>Canada · United States · Mexico<br>Includes Alaska and Hawaii</p></div>
+      <a id="repository-link" class="sidebar-source" href="https://github.com" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-7 7 7 7M15 5l7 7-7 7"/></svg>Source & reproducibility<span aria-hidden="true">↗</span></a>
+      <p class="sidebar-caption">Public sequences.<br>Traceable evidence.</p>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="breadcrumb">EVIDENCE INVENTORY<span aria-hidden="true">/</span><span id="breadcrumb-page">OVERVIEW</span></div>
+      <div class="topbar-actions"><span class="snapshot-state" id="snapshot-state"><span class="status-dot"></span>Loading snapshot</span><button class="icon-button" id="refresh-button" title="Reload the published inventory" aria-label="Reload the published inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8A8 8 0 1 0 20 16M20 3v5h-5"/></svg></button></div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="page-heading"><div><p class="eyebrow">NORTH AMERICA / FUNGAL ITS1 & ITS2</p><h1 id="page-title">Follow the evidence.</h1><p id="page-subtitle" class="page-subtitle">From public sequencing records to a transparent study inventory.</p></div><div class="heading-actions"><button class="button secondary" id="import-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import snapshot</button><button class="button primary" id="export-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Export records</button></div></section>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="coverage-banner" class="coverage-banner"><span class="coverage-symbol" aria-hidden="true">i</span><div><strong>Loading the repository snapshot</strong><p>The atlas separates repository records, screening decisions and publication links.</p></div></div>
+      <section id="filter-panel" class="filter-panel" aria-label="Filter the evidence inventory">
+        <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><label class="sr-only" for="search">Search title, accession, DOI or location</label><input id="search" type="search" placeholder="Search title, accession or DOI…" autocomplete="off"></div>
+        <div class="filter-selects"><label>Country<select id="country-filter"><option value="">All countries</option><option>Canada</option><option>United States</option><option>Mexico</option></select></label><label>Marker<select id="marker-filter"><option value="">All markers</option></select></label><label>Habitat<select id="habitat-filter"><option value="">All habitats</option></select></label><button id="more-filters" class="button subtle" aria-expanded="false" aria-controls="advanced-filters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg>More filters</button></div>
+        <div id="advanced-filters" class="advanced-filters" hidden><label>Year basis<select id="year-type-filter"><option value="release">Data release</option><option value="collection">Sample collection</option><option value="publication">Publication</option></select></label><label>Year<select id="year-filter"><option value="">All years</option></select></label><label>Raw files<select id="raw-filter"><option value="">Any availability</option><option value="all">All runs have file links</option><option value="some">Some runs have file links</option><option value="none">No file links found</option></select></label><label>Screening<select id="decision-filter"><option value="">All decisions</option><option value="review">Needs review</option><option value="include">Include</option><option value="exclude">Exclude</option></select></label><label>Publication link<select id="publication-filter"><option value="">Any status</option><option value="linked">DOI link found</option><option value="unlinked">No DOI link found</option><option value="verified">Reviewer confirmed</option></select></label><button id="clear-filters" class="text-button">Reset filters</button></div>
+        <div id="filter-summary" class="filter-summary" hidden></div>
+      </section>
+      <div id="view-content" aria-live="polite" aria-busy="true"><div class="loading-state"><span class="loader"></span><p>Reading the inventory…</p></div></div>
+      <footer class="page-footer"><span>Fungal ITS Atlas<span class="footer-dot">·</span>Metadata, not sequencing reads</span><span id="footer-date">No verified snapshot loaded</span></footer>
+    </main>
+  </div>
+
+  <dialog id="study-dialog" class="study-dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button class="dialog-close icon-button" id="close-dialog" aria-label="Close study details">×</button></dialog>
+  <input id="snapshot-file" class="sr-only" type="file" accept=".json,application/json" aria-label="Choose an inventory JSON file">
+  <input id="reviews-file" class="sr-only" type="file" accept=".json,application/json" aria-label="Choose exported screening decisions">
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
