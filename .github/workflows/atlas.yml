@@ -1,0 +1,134 @@
+name: Extract, validate and publish Atlas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'atlas-source.zip*'
+      - 'web/**'
+      - 'pipeline/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'reviews/**'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Extract new public repository metadata before publishing
+        type: boolean
+        default: false
+      scope:
+        description: Broad marker/context discovery or all amplicon records
+        type: choice
+        options: [broad, exhaustive]
+        default: broad
+      publications:
+        description: Publication lookup limit (-1 all, 0 skip, positive number cap)
+        type: string
+        default: '-1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fungal-its-atlas-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install a source package uploaded through the GitHub website
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import io, shutil, stat, zipfile
+          root = Path.cwd()
+          parts = ([root / 'atlas-source.zip'] if (root / 'atlas-source.zip').exists()
+                   else sorted(root.glob('atlas-source.zip.[0-9][0-9][0-9]')))
+          if parts:
+              payload = io.BytesIO(b''.join(p.read_bytes() for p in parts))
+              with zipfile.ZipFile(payload) as archive:
+                  if sum(info.file_size for info in archive.infolist()) > 900_000_000:
+                      raise ValueError('Source package exceeds the unpacked size limit')
+                  for info in archive.infolist():
+                      path = PurePosixPath(info.filename)
+                      if path.is_absolute() or '..' in path.parts or chr(92) in info.filename:
+                          raise ValueError('Unsafe source package path')
+                      if path.parts and path.parts[0] in {'.github', '.git', '.cache'}:
+                          continue
+                      if '__pycache__' in path.parts or stat.S_ISLNK(info.external_attr >> 16):
+                          continue
+                      if info.is_dir():
+                          continue
+                      destination = root.joinpath(*path.parts)
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(info) as source, destination.open('wb') as target:
+                          shutil.copyfileobj(source, target)
+              for part in parts:
+                  part.unlink()
+          if not (root / 'web/index.html').exists():
+              raise SystemExit('Upload atlas-source.zip before publishing.')
+          PY
+      - name: Check application and scientific logic
+        run: |
+          python -m compileall -q pipeline tests scripts
+          node --check web/app.js
+          python -m unittest discover -s tests -v
+      - name: Extract a new snapshot
+        if: github.event_name == 'workflow_dispatch' && inputs.refresh
+        env:
+          ATLAS_SCOPE: ${{ inputs.scope }}
+          ATLAS_PUBLICATIONS: ${{ inputs.publications }}
+        run: |
+          mkdir -p .staging
+          review_args=()
+          if [ -f reviews/decisions.json ]; then
+            review_args+=(--reviews reviews/decisions.json)
+          fi
+          python pipeline/build_inventory.py --scope "$ATLAS_SCOPE" --publications "$ATLAS_PUBLICATIONS" --out .staging/data --cache .cache/inventory --workers 3 --refresh "${review_args[@]}"
+          FUNGAL_ITS_INVENTORY=.staging/data/inventory.json python -m unittest discover -s tests -v
+          python scripts/promote_snapshot.py .staging/data web/data "${review_args[@]}"
+      - name: Validate the published artifact
+        run: |
+          python scripts/validate_site.py
+          python -m unittest discover -s tests -v
+      - name: Save source and validated metadata
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all -- . ':!.github' ':!.staging'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish validated Atlas source and metadata snapshot'
+            git push origin HEAD:main
+          fi
+      - name: Package GitHub Pages site
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
